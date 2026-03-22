@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova 1 - Test interattivo</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --primary:#1d4ed8;
+  --ok:#166534; --okbg:#dcfce7; --bad:#991b1b; --badbg:#fee2e2; --warn:#92400e; --warnbg:#fef3c7;
+  --border:#e5e7eb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+.container{max-width:980px;margin:0 auto;padding:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h1,h2,h3{margin:0 0 12px 0}
+h1{font-size:28px}
+h2{font-size:22px}
+h3{font-size:18px}
+.muted{color:var(--muted)}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1e40af;font-size:12px;margin-bottom:10px}
+.question-title{font-weight:700;font-size:18px;white-space:pre-line}
+.materia{font-size:13px;color:#374151;background:#f3f4f6;border-radius:999px;display:inline-block;padding:6px 10px;margin:8px 0 12px}
+.options label{display:block;padding:12px 14px;border:1px solid var(--border);border-radius:12px;margin:10px 0;cursor:pointer;white-space:pre-line}
+.options label:hover{background:#f9fafb}
+.actions{position:sticky;bottom:0;background:rgba(245,247,251,.95);backdrop-filter:blur(4px);padding:16px 0}
+button{background:var(--primary);color:white;border:none;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer}
+button.secondary{background:#374151}
+button:disabled{opacity:.5;cursor:not-allowed}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{padding:16px;border-radius:14px;background:#f9fafb;border:1px solid var(--border)}
+.ok{background:var(--okbg);color:var(--ok)}
+.bad{background:var(--badbg);color:var(--bad)}
+.warn{background:var(--warnbg);color:var(--warn)}
+.result-item{border-left:6px solid var(--border)}
+.result-item.ok{border-left-color:#22c55e}
+.result-item.bad{border-left-color:#ef4444}
+.result-item.warn{border-left-color:#f59e0b}
+.answer-line{margin:6px 0}
+.explanation{margin-top:10px;padding:12px;border-radius:10px;background:#f9fafb;border:1px solid var(--border)}
+.topnav a{display:inline-block;margin-right:10px;color:var(--primary);text-decoration:none}
+.topnav a:hover{text-decoration:underline}
+.small{font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topnav small"><a href="index.html">← Torna all'indice</a></div>
+  <div class="card">
+    <div class="badge">Test interattivo RUI</div>
+    <h1>Prova 1</h1>
+    <p class="muted">Risposte: +2 punti per ogni risposta corretta, -1 punto per ogni risposta errata, 0 punti per ogni risposta non data.</p>
+  </div>
+  <form id="quizForm"></form>
+  <div class="actions">
+    <div class="container" style="padding:0">
+      <button type="button" id="submitBtn">Correggi il test</button>
+      <button type="button" class="secondary" id="resetBtn">Azzera risposte</button>
+    </div>
+  </div>
+  <div id="results" class="hidden"></div>
+</div>
+<script>
+const questions = [{"n": 1, "materia": "Diritto tributario (nozioni)", "domanda": "E' soggetto passivo dell'imposta sulle assicurazioni:", "A": "L'assicurato.", "B": "L'assicuratore.", "C": "Il beneficiario della polizza.", "corretta": "B"}, {"n": 2, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Che cosa è un'assicurazione RCAuto secondo rischio?", "A": "E' una polizza che prevede il rimborso di quella parte di danno che supera l'indennizzo massimo fissato dalla polizza di primo rischio", "B": "E' una polizza che copre rischi diversi da quelli descritti nella polizza di primo rischio", "C": "E' una polizza che copre un'attività accessoria a quella principale", "corretta": "A"}, {"n": 3, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Nelle assicurazioni del patrimonio,\nl'assicurazione copre la variazione negativa del patrimonio derivante:", "A": "dal sorgere di un debito o di una spesa.", "B": "esclusivamente dal sorgere di un debito.", "C": "esclusivamente dal sorgere di una spesa.", "corretta": "A"}, {"n": 4, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Se una polizza ramo danni ha una franchigia relativa di 350 euro e\nil danno ammonta a 400 euro, la compagnia assicuratrice pagherà:", "A": "nulla", "B": "l'intero importo del danno di 400 euro", "C": "soltanto l'importo eccedente la franchigia, ossia 50 euro", "corretta": "B"}, {"n": 5, "materia": "Disciplina della Previdenza complementare", "domanda": "Nelle forme pensionistiche individuali, l'ammontare dei contributi, definito anche in misura fissa all'atto dell'adesione, può essere successivamente variato?", "A": "Sì", "B": "No, salvo i casi stabiliti da Covip", "C": "Sì, ma solo se sono decorsi almeno 5 anni dall’adesione", "corretta": "A"}, {"n": 6, "materia": "Diritto privato (nozioni)", "domanda": "Ai sensi degli artt. 1218 e 2946 del Codice Civile, la responsabilità\ncontrattuale si prescrive nel termine di:", "A": "cinque anni.", "B": "dieci anni.", "C": "è imprescrittibile.", "corretta": "B"}, {"n": 7, "materia": "Diritto privato (nozioni)", "domanda": "Ai sensi dell’art. 1455 del Codice Civile, il contratto a prestazioni corrispettive:", "A": "non può risolversi se l’inadempimento di una delle parti ha scarsa importanza, avuto riguardo all’interesse dell’altra", "B": "non può mai risolversi in caso di ritardo dell’altra parte nell’adempimento", "C": "può risolversi solo se la risoluzione è stata\nespressamente prevista dalle parti", "corretta": "A"}, {"n": 8, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "In riferimento alle Regole di comportamento per\nla distribuzione dei prodotti d'investimento assicurativi previste dal Regolamento IVASS n. 40/2018, l'intermediario di assicurazione è tenuto, fra l'altro, al rispetto di particolari condizioni circa il carattere grafico che devono avere le informazioni sui rischi?", "A": "Si, deve essere utilizzato un carattere grafico di dimensioni almeno uguali alle dimensioni del carattere prevalentemente utilizzato per tutte le informazioni fornite sul prodotto, nonché una disposizione grafica\nche assicuri che tale indicazione sia messa in evidenza", "B": "No, non sono previste condizioni specifiche circa il carattere grafico da utilizzare nell'indicazione dei rischi", "C": "Sì, per i contraenti con un'età superiore a 65 anni deve essere utilizzato\nun carattere grafico di dimensioni almeno doppie al carattere normalmente previsto", "corretta": "A"}, {"n": 9, "materia": "Diritto delle Assicurazioni inclusa la disciplina regolamentare ISVAP/IVASS", "domanda": "A norma dell'art. 10 del Regolamento IVASS n. 41/2018, le Condizioni contrattuali relative ai prodotti assicurativi vita diversi dai prodotti di investimento assicurativi devono contenere anche il Glossario?", "A": "No, è facoltativo.", "B": "Esclusivamente qualora le Condizioni siano redatte in lingua diversa dall'italiano.", "C": "Si, sempre.", "corretta": "C"}, {"n": 10, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Si definisce polizza \"unit linked\":", "A": "il contratto di assicurazione sulla vita in cui le prestazioni sono direttamente collegate al valore di attivi contenuti in un fondo interno detenuto dall'impresa di assicurazione oppure al valore di quote di OICR", "B": "il contratto di assicurazione sulla vita in cui le prestazioni sono direttamente collegate a un indice azionario o ad\naltro valore di riferimento", "C": "il contratto con il quale l'impresa si impegna, senza convenzione relativa alla durata della vita umana, a pagare somme determinate al decorso di un termine prestabilito", "corretta": "A"}, {"n": 11, "materia": "Disciplina della Previdenza complementare", "domanda": "Nei Piani Individuali Pensionistici di tipo assicurativo (PIP), il periodo compreso tra la data di effetto del contratto e la data di accesso alle prestazioni\npensionistiche, è definito:", "A": "fase di accumulo", "B": "fase di erogazione", "C": "fase di ammortamento", "corretta": "A"}, {"n": 12, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Ai sensi del Codice delle Assicurazioni\nPrivate, l'autorizzazione denominata \"Assicurazione\nauto\" rilasciata cumulativamente per più rami danni comprende:", "A": "I rami: 1 (limitatamente a \"Persone trasportate\"),\n9 (\"Altri danni ai beni\") e\n10 (\"Responsabilità civile autoveicoli terrestri\")", "B": "I rami: 10 (\"Responsabilità civile autoveicoli terrestri\") e 13 (\"Responsabilità civile generale\")", "C": "I rami: 1 (limitatamente a \"Persone trasportate\"), 3 (\"Corpi di veicoli terrestri\"), 7 (\"Merci trasportate\") e 10 (\"Responsabilità civile autoveicoli terrestri\")", "corretta": "C"}, {"n": 13, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "In riferimento alle Regole di comportamento per\nla distribuzione dei prodotti d'investimento assicurativi previste dal Regolamento\nIVASS n. 40/2018,\nse l'intermediario assicurativo fornisce al cliente informazioni contenenti indicazioni dei risultati futuri di un\nprodotto d'investimento assicurativo o di uno strumento finanziario, di un indice finanziario\no di un servizio di investimento, utilizzato come sottostante dei prodotti d'investimento assicurativi:", "A": "tali informazioni devono, tra l'altro, basarsi su ipotesi di risultato in varie condizioni di mercato (sia positive che negative)\ne riflettere la natura e i rischi delle specifiche tipologie di strumenti oggetto dell'analisi", "B": "tali informazioni devono basarsi unicamente su ipotesi di risultato in condizioni di mercato negative (stress test)\ne riflettere la natura e i rischi delle specifiche tipologie di strumenti oggetto dell'analisi", "C": "tali informazioni devono basarsi unicamente su ipotesi di risultato in condizioni di mercato positive e riflettere la natura e i rischi delle specifiche tipologie\ndi strumenti oggetto dell'analisi", "corretta": "A"}, {"n": 14, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "Ai sensi del Codice Civile, le disposizioni in esso contenute relative alla disciplina del contratto di agenzia si applicano anche agli agenti di assicurazione?", "A": "No, le disposizioni non sono applicabili", "B": "No, si applica il solo art. 1742 del Codice Civile sulla nozione del contratto", "C": "Sì, in quanto non siano derogate dagli usi e siano compatibili con la natura dell'attività assicurativa", "corretta": "C"}, {"n": 15, "materia": "Diritto delle Assicurazioni inclusa la disciplina regolamentare ISVAP/IVASS", "domanda": "Le imprese e gli intermediari sono tenuti a prevedere l’uso di strumenti di pagamento elettronici\nper corrispondere i premi assicurativi?", "A": "Si, senza oneri a carico dei clienti, anche nella forma on line.", "B": "No, sono tenuti a prevedere l'uso di strumenti elettronici solo per lo scambio di comunicazioni e corrispondenza.", "C": "Si, è in loro facoltà prevedere l’uso di tali strumenti, con le modalità e gli oneri a carico del cliente da essi stessi stabiliti.", "corretta": "A"}, {"n": 16, "materia": "Diritto delle Assicurazioni inclusa la disciplina regolamentare ISVAP/IVASS", "domanda": "L'assicuratore che abbia pagato l'indennità nell'assicurazione contro i danni è surrogato,\nfino alla concorrenza dell'ammontare di essa, nei diritti dell'assicurato verso i terzi responsabili?", "A": "No, salvo patto contrario", "B": "Sì, salve le eccezioni previste dalla legge e quanto previsto nel contratto", "C": "No, in nessun caso", "corretta": "B"}, {"n": 17, "materia": "Diritto tributario (nozioni)", "domanda": "Le assicurazioni riguardanti veicoli, navi o aeromobili immatricolati o registrati in Italia sono soggette alle imposte sulle assicurazioni previste dalla legge 1216/1961?", "A": "No, non sono oggetto delle imposte", "B": "Solo quelle riguardanti i veicoli a motore", "C": "Sì, sono soggette a tariffa ordinaria", "corretta": "C"}, {"n": 18, "materia": "Disciplina della Previdenza complementare", "domanda": "Trattandosi di previdenza complementare, se decorsi sei mesi dalla data di assunzione il lavoratore non manifesta alcuna volontà di\naderire alla previdenza complementare, né di voler lasciare il proprio trattamento di fine rapporto in azienda:", "A": "Il trattamento di fine rapporto futuro è mantenuto presso il datore di lavoro, salvo reclamo da proporre alla Covip entro 30 giorno", "B": "Si è in presenza di una adesione tacita e il datore di lavoro trasferisce\nil trattamento di fine rapporto maturato alle forma pensionistica prevista dagli accordi o contratti collettivi, anche territoriali.", "C": "Il datore di lavoro è obbligato a chiedere un pronunciamento formale al lavoratore prima di procedere a trattenere\nil trattamento di fine rapporto futuro presso l'azienda.", "corretta": "B"}, {"n": 19, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "In una polizza vita rivalutabile, cosa si intende per \"tasso tecnico\"?", "A": "La percentuale di rendimento che ogni anno viene retrocessa al sottoscrittore della polizza", "B": "Il rendimento di rendimento effettivo del fondo assicurativo", "C": "Il tasso di rendimento anticipato riconosciuto dalla compagnia al contraente al momento del pagamento del premio.", "corretta": "C"}, {"n": 20, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "Le somme dovute agli assicurati e agli altri aventi diritto a\nprestazioni assicurative si considerano effettivamente percepite dall'avente diritto soltanto:", "A": "Con rilascio di quietanza scritta e non è ammessa la prova contraria.", "B": "Con rilascio di quietanza scritta, salvo prova contraria dell'impresa o dell'intermediario.", "C": "Con rilascio di quietanza anche orale.", "corretta": "B"}, {"n": 21, "materia": "Diritto privato (nozioni)", "domanda": "Tra le norme dei contratti in generale, l'art. 1467 del codice civile stabilisce che: \"Nei contratti a esecuzione continuata\no periodica ovvero a esecuzione differita, se la prestazione di una delle parti è divenuta eccessivamente onerosa per il verificarsi di avvenimenti straordinari e imprevedibili, la parte che deve tale prestazione può domandare la\nrisoluzione del contratto\". La risoluzione:", "A": "Può essere domandata anche se la sopravvenuta onerosità rientra nell'alea normale del contratto.", "B": "Non può essere domandata se la sopravvenuta onerosità rientra nell'alea normale del contratto.", "C": "A norma del successivo art. 1469 del codice civile può essere richiesta anche nel caso di contratti aleatori.", "corretta": "B"}, {"n": 22, "materia": "Diritto privato (nozioni)", "domanda": "Ai sensi delle disposizioni contenute nell'art.\n1418 del codice civile, il contratto è nullo:", "A": "Quando l'oggetto manchi dei requisiti stabiliti all'art. 1346 del codice civile (possibile, lecito, determinato o determinabile).", "B": "Quando non prevede un corrispettivo.", "C": "Quando il termine è incerto.", "corretta": "A"}, {"n": 23, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Che cosa si intende per “franchigia relativa”?", "A": "Il limite di importo, superato il quale l’assicuratore indennizzerà i sinistri integralmente, senza alcuna detrazione", "B": "Il limite di importo, entro cui l’assicuratore indennizzerà i sinistri", "C": "Il limite di importo, superato il quale l’assicuratore indennizzerà soltanto i sinistri che eccedono la franchigia, al netto della stessa", "corretta": "A"}, {"n": 24, "materia": "Diritto privato (nozioni)", "domanda": "Se il consenso è stato estorto al contraente con violenza, il contratto:", "A": "è annullabile", "B": "è rescindibile", "C": "è nullo", "corretta": "A"}, {"n": 25, "materia": "Diritto tributario (nozioni)", "domanda": "I contributi versati dall'aderente alle forme pensionistiche complementari sono deducibili dal reddito complessivo per un importo annuo non superiore ad un limite prestabilito dalla normativa vigente, nel quale:", "A": "si considerano solo i versamenti a carico del datore di lavoro.", "B": "si considerano solo i versamenti a carico dell'aderente.", "C": "vengono considerati i versamenti sia a carico dell'aderente che del datore di lavoro.", "corretta": "C"}, {"n": 26, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "La polizza temporanea caso morte:", "A": "Garantisce il pagamento di un capitale in caso\ndi sopravvivenza dell'assicurato a una certa data.", "B": "Garantisce il pagamento di un capitale o di una rendita vitalizia se l’assicurato è in vita alla scadenza prestabilita\ne, al tempo stesso, il pagamento di un capitale in caso di decesso dell’assicurato nel corso della durata contrattuale.", "C": "Garantisce al beneficiario il pagamento di un capitale in caso di morte dell'assicurato entro una certa data.", "corretta": "C"}, {"n": 27, "materia": "Diritto privato (nozioni)", "domanda": "Ai sensi dell'articolo 1223 del Codice Civile, il risarcimento del danno per l'inadempimento dell'obbligazione deve comprendere:", "A": "solo il mancato guadagno, in quanto ne sia conseguenza immediata e diretta", "B": "sia la perdita subita dal creditore che il mancato guadagno, in quanto\nne siano conseguenza immediata e diretta", "C": "solo la perdita subita, in quanto ne sia\nconseguenza immediata e diretta", "corretta": "B"}, {"n": 28, "materia": "Diritto delle Assicurazioni inclusa la disciplina regolamentare ISVAP/IVASS", "domanda": "Ai sensi del codice civile, nell'assicurazione sulla vita, qualora il contratto non preveda nulla relativamente all'ipotesi del suicidio dell'assicurato, l'assicuratore:q", "A": "risponde solo quando il suicidio sia avvenuto dopo che siano decorsi due\nanni dalla conclusione del contratto", "B": "risponde solo se si provi l’incapacità di intendere e di volere dell'assicurato al momento del suicidio", "C": "non risponde in nessun caso", "corretta": "A"}, {"n": 29, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Secondo il Codice della navigazione,\nnell'assicurazione delle merci, l'assicuratore risponde:", "A": "Solo del dolo del comandante e degli altri componenti dell’equipaggio.", "B": "Solo della colpa del comandante e degli altri componenti dell’equipaggio.", "C": "Anche del dolo del comandante e degli altri componenti dell'equipaggio.", "corretta": "C"}, {"n": 30, "materia": "Disciplina della Previdenza complementare", "domanda": "Nei Fondi Pensione a contribuzione definita:", "A": "i contributi sono predefiniti mentre la prestazione finale dipenderà dalla\ncontribuzione effettuata e dal rendimento ottenuto dalla gestione finanziaria dei contributi", "B": "il contributo è libero e viene determinato di volta in volta dall’aderente in un intervallo minimo e massimo", "C": "i contributi sono predefiniti, la prestazione finale è predeterminata ed i contributi dipendono dalla prestazione finale", "corretta": "A"}, {"n": 31, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "In caso di presenza di una franchigia relativa, l’assicuratore:", "A": "paga il danno totalmente solo se il danno indennizzabile supera l’importo della franchigia per un importo pari al danno totale meno la franchigia", "B": "paga il danno parzialmente, decurtando l'importo della franchigia, qualunque sia l'importo del danno indennizzabile", "C": "paga il danno totalmente solo se il danno indennizzabile supera la franchigia stabilita", "corretta": "C"}, {"n": 32, "materia": "Diritto privato (nozioni)", "domanda": "Ai sensi del codice civile, il contratto concluso\ndal rappresentante in nome e nell'interesse del rappresentato, nei limiti delle facoltà conferitegli:", "A": "Produce direttamente effetto nei confronti del rappresentante se il\nrappresentato è all'estero", "B": "Produce direttamente effetto nei confronti del rappresentato solo se stipulato con data certa.", "C": "Produce direttamente effetto nei confronti del rappresentato.", "corretta": "C"}, {"n": 33, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "In base al Regolamento ISVAP n. 23/2008,\nnell'intermediazione delle polizze RC auto, l'intermediario mette a disposizione del pubblico l'informativa relativa:", "A": "alle imprese di cui offre i prodotti ed al totale dei benefici economici che gli vengono messi a disposizione da queste", "B": "alle imprese di cui offre i prodotti ed all'ammontare dei rappel di cui gode", "C": "alle imprese di cui offre i prodotti ed ai livelli provvigionali percepiti", "corretta": "C"}, {"n": 34, "materia": "Diritto privato (nozioni)", "domanda": "A norma dell'art. 1390 del Codice Civile, se è viziata la volontà del rappresentante:", "A": "il contratto è nullo.", "B": "il contratto è annullabile. Quando però il vizio riguarda elementi predeterminati dal rappresentato, il contratto è annullabile solo se\nera viziata la volontà di questo.", "C": "il contratto è inesistente.", "corretta": "B"}, {"n": 35, "materia": "Diritto privato (nozioni)", "domanda": "Ai sensi del codice civile, l'agente che non è in grado di eseguire l'incarico affidatogli:", "A": "Deve dare immediato avviso al preponente. In mancanza è obbligato al risarcimento del danno.", "B": "E' sempre obbligato al risarcimento del danno.", "C": "Non è mai obbligato al risarcimento del danno.", "corretta": "A"}, {"n": 36, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Il premio di una polizza vita nella forma di Rendita Vitalizia Immediata è solitamente un premio:", "A": "ricorrente", "B": "annuo", "C": "unico", "corretta": "C"}, {"n": 37, "materia": "Diritto delle Assicurazioni inclusa la disciplina regolamentare ISVAP/IVASS", "domanda": "Ai sensi dell'art. 6 del Regolamento ISVAP 24/2008, l'IVASS,\nricevuto il reclamo, avvia senza ritardo l'attività istruttoria nel corso della quale:", "A": "può, oltre che al reclamante, richiedere dati, notizie o documenti ai soggetti sui quali esercita la vigilanza, i quali forniscono riscontro nel termine di 30 giorni dalla ricezione della richiesta", "B": "non può chiedere dati, notizie o documenti ad altri soggetti pubblici o privati", "C": "può richiedere dati, notizie o documenti esclusivamente all'Autorità giudiziaria, che è tenuta a fornire riscontro nel termine di 30 giorni dalla ricezione della richiesta", "corretta": "A"}, {"n": 38, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "Ai sensi del Regolamento IVASS n. 40/2018, i\ndistributori assicurativi, in presenza di proposte di assicurazione rivolte a clienti con i quali abbiano già intrattenuto in passato rapporti contrattuali:", "A": "adottano modalità di gestione della\ndocumentazione idonee a evitare che venga richiesta, in fase di assunzione di nuovi contratti o di gestione dei sinistri, documentazione\nnon necessaria o di cui già dispongono, purché risulti ancora in corso di validità", "B": "richiedono ex novo tutta la documentazione necessaria per la stipula dei nuovi contratti anche se in precedenza acquisita", "C": "acquisiscono per telefono una dichiarazione del cliente circa la validità della documentazione in precedenza presentata", "corretta": "A"}, {"n": 39, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "A chi e come sono inviate le domande di avvio e modifica di un rapporto di collaborazione con un intermediario già iscritto nella sezione E?", "A": "All’IVASS tramite il portale web del Registro.", "B": "All’impresa di assicurazione tramite il portale web del Registro.", "C": "All’IVASS tramite il portale web del Registro solo per gli iscritti alla sezione B del Registro.", "corretta": "A"}, {"n": 40, "materia": "Diritto delle Assicurazioni inclusa la disciplina regolamentare ISVAP/IVASS", "domanda": "La procedura FIN-NET:", "A": "Attiene i soli reclami relativi ai comportamenti degli intermediari assicurativi iscritti nella sezione D del RUI.", "B": "È attivata per la risoluzione della lite transfrontaliera di cui sia parte il reclamante avente il domicilio in Italia.", "C": "Attiene i soli reclami aventi ad oggetto i comportamenti degli intermediari assicurativi iscritti nella sezione B del RUI.", "corretta": "B"}, {"n": 41, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "Ai sensi del Regolamento IVASS n. 40/2018, prima di far sottoscrivere una proposta o un contratto di assicurazione\nrelativo a prodotti di investimento assicurativi, gli intermediari acquisiscono le informazioni necessarie in merito alle richieste\ned esigenze assicurative del contraente. Queste informazioni includono specifici riferimenti in merito alle conoscenze e esperienze necessarie nell'ambito di investimento rilevante per il tipo specifico di prodotto raccomandato?", "A": "Sì, ove pertinenti", "B": "Sì, ma solo nel caso di sottoscrizione del\nprodotto da parte di un soggetto con età inferiore ai 40 anni", "C": "No, mai", "corretta": "A"}, {"n": 42, "materia": "Diritto delle Assicurazioni inclusa la disciplina regolamentare ISVAP/IVASS", "domanda": "Il contraente di una polizza RC Auto può essere persona diversa dal proprietario del veicolo?", "A": "Sì, ma solo se il proprietario è minorenne", "B": "No, mai", "C": "Sì, sempre", "corretta": "C"}, {"n": 43, "materia": "Diritto privato (nozioni)", "domanda": "Alla guida della sua automobile, Mario provoca un danno a una persona. In base al Codice Civile:", "A": "Mario è responsabile se è accertata la sua violazione di una norma del Codice della strada ed egli non prova di aver fatto tutto\nil possibile per evitare il danno", "B": "si presume, sino a prova contraria, una uguale responsabilità tra Mario e la persona danneggiata", "C": "Mario è responsabile se non prova di aver fatto tutto il possibile per evitare il danno", "corretta": "C"}, {"n": 44, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "In base al Regolamento IVASS n. 40/2018, nel\ncaso in cui la domanda di reiscrizione alla sezione B del RUI sia presentata da una persona fisica dopo cinque anni\ndalla cancellazione, affinché abbia esito positivo deve effettuare l'aggiornamento professionale?", "A": "No, perché deve sostenere nuovamente l'esame di abilitazione IVASS", "B": "Sì, deve effettuare un aggiornamento professionale non inferiore a 60 ore", "C": "No, ma le ore eventualmente effettuate prima della cancellazione non sono più valide", "corretta": "B"}, {"n": 45, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Ai sensi del Codice delle assicurazioni private, il contraente può recedere da un contratto individuale di\nassicurazione sulla vita:", "A": "Entro 5 giorni dalla data di conclusione del contratto.", "B": "Entro 10 giorni dalla data di conclusione del contratto.", "C": "Entro 30 giorni dal momento in cui ha ricevuto comunicazione che il contratto è concluso.", "corretta": "C"}, {"n": 46, "materia": "Disciplina attività agenziale e di mediazione", "domanda": "Ai sensi dell'art. 75 del Regolamento IVASS 40/2018, nel caso di stipulazione di contratti di assicurazione obbligatoria r.c.auto, gli intermediari possono trasmettere il certificato di assicurazione anche tramite posta elettronica?", "A": "Sì, solo qualora il contraente abbia manifestato il consenso a ricevere la documentazione su supporto durevole", "B": "Sì, sempre", "C": "No, mai", "corretta": "A"}, {"n": 47, "materia": "Diritto privato (nozioni)", "domanda": "Il Sig. Rossi ha stipulato un contratto di assicurazione e avvisa tempestivamente l'assicuratore di\nalcuni mutamenti che aggravano il rischio. Ai sensi dell'articolo 1898 del Codice Civile, l'assicuratore:", "A": "può chiedere la risoluzione del contratto", "B": "può chiedere il risarcimento del danno", "C": "può recedere dal contratto", "corretta": "C"}, {"n": 48, "materia": "Disciplina della Previdenza complementare", "domanda": "Decorsi sei mesi dalla data di prima assunzione, se il lavoratore non manifesta alcuna volontà di aderire alla previdenza complementare, né di voler lasciare il proprio trattamento di fine rapporto in azienda:", "A": "si è in presenza di un'adesione tacita e il datore di lavoro\ntrasferisce il trattamento di fine rapporto maturando alla forma pensionistica prevista dagli accordi o contratti collettivi, anche territoriali, salvo sia intervenuto un diverso accordo aziendale", "B": "il datore di lavoro è obbligato a chiedere un pronunciamento formale al lavoratore prima di procedere a trattenere\nil trattamento di fine rapporto futuro presso l'azienda", "C": "il trattamento di fine rapporto futuro è mantenuto presso il datore di lavoro", "corretta": "A"}, {"n": 49, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Ai sensi dell'art. 1905 del codice civile, nell'assicurazione contro i danni l'assicuratore è tenuto a risarcire:", "A": "sia il danno sofferto dall'assicurato in conseguenza di un sinistro sia il profitto sperato, anche se non espressamente previsto dal contratto.", "B": "il danno sofferto dall'assicurato in conseguenza del sinistro, nei modi e nei limiti stabiliti dal contratto.", "C": "anche un valore superiore all'ammontare del danno patito dall'assicurato\nin conseguenza di un sinistro causato da comportamenti dolosi dell'assicurato, purchè contrattualmente stabilito.", "corretta": "B"}, {"n": 50, "materia": "Tecnica assicurativa (vita e danni)", "domanda": "Una polizza vita multiramo è una polizza:", "A": "in cui una parte del premio è investita in gestioni separate e determina la quota parte di capitale garantito; un’altra parte è un premio di una polizza rami danni", "B": "in cui una parte del premio è investita in gestioni separate e determina la quota parte di capitale garantito; un’altra parte\nè una quota di premio di una polizza Temporanea Caso Morte", "C": "in cui una parte del premio è investita in gestioni separate e determina la quota parte di capitale garantito; un’altra\nparte mira a cogliere opportunità di rendimento investendo in fondi legati all’andamento dei mercati finanziari", "corretta": "C"}];
+
+const form = document.getElementById('quizForm');
+const results = document.getElementById('results');
+const submitBtn = document.getElementById('submitBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+function renderQuiz() {
+  form.innerHTML = '';
+  questions.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="question-title">${q.n}. ${escapeHtml(q.domanda)}</div>
+      <div class="materia">${escapeHtml(q.materia)}</div>
+      <div class="options">
+        ${optionHtml(idx, 'A', q.A)}
+        ${optionHtml(idx, 'B', q.B)}
+        ${optionHtml(idx, 'C', q.C)}
+      </div>
+    `;
+    form.appendChild(card);
+  });
+}
+
+function optionHtml(idx, key, text) {
+  return `<label><input type="radio" name="q_${idx}" value="${key}"> <strong>${key})</strong> ${escapeHtml(text)}</label>`;
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+    .replaceAll('\n', '<br>');
+}
+
+function getSelected(idx) {
+  const el = form.querySelector(`input[name="q_${idx}"]:checked`);
+  return el ? el.value : '';
+}
+
+function buildExplanation(q, chosen) {
+  if (!chosen) return '';
+  const correctText = q[q.corretta] || '';
+  const chosenText = q[chosen] || '';
+  if (chosen === q.corretta) return '';
+  return `
+    <div class="explanation">
+      <strong>Perché è errata:</strong> hai selezionato <strong>${chosen})</strong> ${escapeHtml(chosenText)}, ma la soluzione prevista dalla prova è <strong>${q.corretta})</strong> ${escapeHtml(correctText)}.
+      <div style="margin-top:8px">La tua risposta è quindi errata perché non coincide con l'alternativa indicata come corretta nel test.</div>
+    </div>
+  `;
+}
+
+function correctQuiz() {
+  let score = 0;
+  let correct = 0;
+  let wrong = 0;
+  let blank = 0;
+  const details = [];
+  questions.forEach((q, idx) => {
+    const chosen = getSelected(idx);
+    let status = 'warn';
+    let statusText = 'Non data';
+    if (!chosen) {
+      blank += 1;
+      status = 'warn';
+      statusText = 'Non data';
+    } else if (chosen === q.corretta) {
+      correct += 1;
+      score += 2;
+      status = 'ok';
+      statusText = 'Corretta';
+    } else {
+      wrong += 1;
+      score -= 1;
+      status = 'bad';
+      statusText = 'Errata';
+    }
+    details.push({q, chosen, status, statusText});
+  });
+
+  results.classList.remove('hidden');
+  results.innerHTML = `
+    <div class="card">
+      <h2>Risultato finale</h2>
+      <div class="summary-grid">
+        <div class="stat"><strong>Punteggio</strong><div style="font-size:28px;margin-top:8px">${score}</div></div>
+        <div class="stat ok"><strong>Corrette</strong><div style="font-size:28px;margin-top:8px">${correct}</div></div>
+        <div class="stat bad"><strong>Errate</strong><div style="font-size:28px;margin-top:8px">${wrong}</div></div>
+        <div class="stat warn"><strong>Non date</strong><div style="font-size:28px;margin-top:8px">${blank}</div></div>
+      </div>
+      <p class="muted" style="margin-top:14px">Regole di calcolo: +2 corretta, -1 errata, 0 non data.</p>
+    </div>
+    <div class="card">
+      <h2>Dettaglio risposte</h2>
+      ${details.map(d => `
+        <div class="card result-item ${d.status}">
+          <div class="question-title">${d.q.n}. ${escapeHtml(d.q.domanda)}</div>
+          <div class="answer-line"><strong>Esito:</strong> ${d.statusText}</div>
+          <div class="answer-line"><strong>Tua risposta:</strong> ${d.chosen ? d.chosen + ') ' + escapeHtml(d.q[d.chosen]) : 'Nessuna risposta'}</div>
+          <div class="answer-line"><strong>Risposta corretta:</strong> ${d.q.corretta}) ${escapeHtml(d.q[d.q.corretta])}</div>
+          ${d.status === 'bad' ? buildExplanation(d.q, d.chosen) : ''}
+        </div>
+      `).join('')}
+    </div>
+  `;
+  window.scrollTo({top: results.offsetTop - 20, behavior: 'smooth'});
+}
+
+submitBtn.addEventListener('click', correctQuiz);
+resetBtn.addEventListener('click', () => {
+  form.reset();
+  results.classList.add('hidden');
+  results.innerHTML = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+renderQuiz();
+</script>
+</body>
+</html>
